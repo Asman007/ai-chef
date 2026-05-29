@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Smart Fridj - Smart Visual Grocery Scanner & AI Recipe Chef</title>
+  <meta name="description" content="Upload pictures of your groceries and let AI recommend recipes you can cook instantly with gorgeous interactive guides.">
+  <link rel="stylesheet" href="styles.css">
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body>
+
+  <div class="app-container">
+    <!-- Header -->
+    <header class="glass">
+      <div class="logo-container">
+        <div class="logo-icon">🍳</div>
+        <div>
+          <h1>Smart <span>Fridj</span></h1>
+        </div>
+      </div>
+      
+      <div class="header-actions">
+        <div class="api-status-badge" id="api-status-badge">
+          <div class="status-indicator simulated" id="status-indicator"></div>
+          <span id="status-label">Simulated Engine</span>
+        </div>
+        <button class="btn" id="open-settings-btn">
+          <i data-lucide="settings"></i> AI Settings
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Grid Dashboard -->
+    <main class="dashboard-grid">
+      
+      <!-- Left Column: Upload Arena & Fridge Inventory -->
+      <div class="left-column">
+        
+        <!-- Grocery Vision Scan Arena -->
+        <section class="section-card glass" id="scanner-section">
+          <div class="section-header">
+            <h2 class="section-title">
+              <i data-lucide="scan-eye" class="section-title-icon"></i>
+              Grocery Vision Scanner
+            </h2>
+            <div id="scan-loading-indicator" style="display: none; align-items: center; gap: 0.5rem; font-size: 0.8rem; color: var(--accent-emerald);">
+              <div class="spinner"></div>
+              <span>AI Analysing...</span>
+            </div>
+          </div>
+
+          <!-- Dropzone area -->
+          <div class="upload-zone" id="drop-zone">
+            <input type="file" id="file-input" class="file-input" accept="image/*">
+            <div class="upload-icon">📸</div>
+            <div class="upload-text">
+              <h3>Upload Grocery Photo</h3>
+              <p>Drag & drop or click to choose image of your fridge or groceries</p>
+            </div>
+          </div>
+
+          <!-- Scanner Animation Display -->
+          <div class="scanner-container" id="scanner-view">
+            <img id="scanner-img" class="scanned-image" alt="Grocery Visual" src="">
+            <div class="scanner-laser" id="scanner-laser"></div>
+            <div class="scanner-grid" id="scanner-grid"></div>
+            <!-- Bounding boxes will be inserted here dynamically -->
+          </div>
+        </section>
+
+        <!-- Fridge Inventory Deck -->
+        <section class="section-card glass" id="inventory-section">
+          <div class="section-header">
+            <h2 class="section-title">
+              <i data-lucide="refrigerator" class="section-title-icon"></i>
+              Fridge Inventory
+            </h2>
+            <button class="btn" id="clear-inventory-btn" style="padding: 0.4rem 0.8rem; font-size: 0.75rem; border-color: rgba(244, 63, 94, 0.3); color: var(--accent-rose);">
+              Clear Fridge
+            </button>
+          </div>
+
+          <div class="inventory-summary">
+            <div class="summary-stat">
+              <span class="label">Total Items</span>
+              <span class="value" id="stat-total-items">0</span>
+            </div>
+            <div class="summary-stat">
+              <span class="label">Categories</span>
+              <span class="value" id="stat-categories">0</span>
+            </div>
+            <div class="summary-stat" style="border-left: 1px solid var(--border-glass); padding-left: 1rem;">
+              <span class="label">Matched Recipes</span>
+              <span class="value" id="stat-recipes" style="color: var(--accent-emerald);">0</span>
+            </div>
+          </div>
+
+          <!-- Quick Category Filters -->
+          <div class="inventory-filters" id="category-filters">
+            <span class="filter-chip active" data-category="all">All Items</span>
+            <span class="filter-chip" data-category="protein">🍗 Protein</span>
+            <span class="filter-chip" data-category="produce">🥦 Produce</span>
+            <span class="filter-chip" data-category="dairy">🧀 Dairy</span>
+            <span class="filter-chip" data-category="pantry">🥫 Pantry</span>
+            <span class="filter-chip" data-category="other">✨ Other</span>
+          </div>
+
+          <!-- Active Ingredients list -->
+          <div class="inventory-list" id="inventory-list">
+            <!-- Populated dynamically via JS -->
+          </div>
+
+          <!-- Manual Add Item Form -->
+          <form class="manual-add-form" id="manual-add-form">
+            <input type="text" id="add-item-name" class="form-control" placeholder="Item name (e.g. Tomato)" required>
+            <input type="number" id="add-item-qty" class="form-control" value="1" min="1" max="99" style="text-align: center;" required>
+            <select id="add-item-category" class="form-control">
+              <option value="produce">Produce 🥦</option>
+              <option value="protein">Protein 🍗</option>
+              <option value="dairy">Dairy 🧀</option>
+              <option value="pantry">Pantry 🥫</option>
+              <option value="other">Other ✨</option>
+            </select>
+            <button type="submit" class="btn btn-primary" style="padding: 0.75rem;"><i data-lucide="plus"></i></button>
+          </form>
+        </section>
+
+      </div>
+
+      <!-- Right Column: Chef Recipe Deck -->
+      <div class="right-column">
+        
+        <!-- Recipe Recommendation Board -->
+        <section class="section-card glass" style="height: 100%;">
+          <div class="section-header">
+            <h2 class="section-title">
+              <i data-lucide="utensils" class="section-title-icon"></i>
+              AI Chef Suggestions
+            </h2>
+            <div id="recipe-loading-indicator" style="display: none; align-items: center; gap: 0.5rem; font-size: 0.8rem; color: var(--accent-emerald);">
+              <div class="spinner"></div>
+              <span>Generating Gourmet...</span>
+            </div>
+          </div>
+
+          <!-- Recipe List Grid -->
+          <div class="recipe-deck" id="recipe-deck">
+            <!-- Populated dynamically via JS -->
+          </div>
+        </section>
+
+      </div>
+
+    </main>
+  </div>
+
+  <!-- Settings Drawer Panel -->
+  <div class="settings-drawer" id="settings-drawer">
+    <div class="settings-header">
+      <h3 class="settings-title">AI Engine Settings</h3>
+      <button class="settings-close" id="close-settings-btn">&times;</button>
+    </div>
+    
+    <p style="color: var(--text-secondary); font-size: 0.85rem; line-height: 1.4;">
+      Configure the Smart Visual Engine. Provide your own Gemini API Key to enable real visual recognition and personalized recipes.
+    </p>
+
+    <div class="form-group" style="margin-top: 1rem;">
+      <label for="gemini-api-key">Gemini API Key</label>
+      <input type="password" id="gemini-api-key" class="form-control" placeholder="AIzaSy...">
+      <p style="color: var(--text-muted); font-size: 0.75rem; margin-top: 0.25rem;">
+        Your key is stored securely in your browser's local storage and is never uploaded.
+      </p>
+    </div>
+
+    <div style="display: flex; flex-direction: column; gap: 0.5rem; margin-top: auto;">
+      <button class="btn btn-primary" id="save-settings-btn" style="width: 100%;">
+        Save Settings
+      </button>
+      <button class="btn" id="reset-settings-btn" style="width: 100%; border-color: rgba(244, 63, 94, 0.2); color: var(--accent-rose);">
+        Clear Custom Key
+      </button>
+    </div>
+  </div>
+
+  <!-- Interactive Cooking Theatre (Modal) -->
+  <div class="theatre-overlay" id="theatre-overlay">
+    <div class="theatre-window">
+      
+      <!-- Top banner image & general statistics -->
+      <div class="theatre-hero">
+        <button class="theatre-close-btn" id="theatre-close-btn">&times;</button>
+        <img class="theatre-hero-img" id="theatre-hero-img" src="" alt="Recipe visual">
+        <div class="theatre-hero-gradient"></div>
+        <div class="theatre-header-info">
+          <span class="recipe-tag" id="theatre-recipe-tag">Gourmet</span>
+          <h2 class="theatre-title" id="theatre-recipe-title">Garlic Roasted Chicken</h2>
+          
+          <div class="recipe-meta-row" style="color: white; margin-bottom: 0;">
+            <div class="recipe-meta-item"><i data-lucide="clock" style="width:14px;height:14px;"></i> <span id="theatre-prep-time">35m</span></div>
+            <div class="recipe-meta-item"><i data-lucide="gauge" style="width:14px;height:14px;"></i> <span id="theatre-difficulty">Easy</span></div>
+            <div class="recipe-meta-item"><i data-lucide="flame" style="width:14px;height:14px;"></i> <span id="theatre-calories">420 kcal</span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Main Theatre Content Area -->
+      <div class="theatre-body">
+        
+        <!-- Left Pane: Required Ingredients Checklist -->
+        <div>
+          <h3 style="font-family: var(--font-display); font-size: 1.1rem; margin-bottom: 1rem; color: var(--text-primary);">
+            Ingredients
+          </h3>
+          <div class="theatre-ingredients-list" id="theatre-ingredients-list">
+            <!-- Ingredients will be inserted here dynamically -->
+          </div>
+        </div>
+
+        <!-- Right Pane: Active Cooking Steps with Timeline and Assistant controls -->
+        <div>
+          <!-- Voice Assistant bar -->
+          <div class="voice-coach-bar">
+            <div style="display: flex; align-items: center; gap: 0.5rem;">
+              <span style="font-size: 1.2rem;">🔊</span>
+              <div>
+                <h5 style="font-size: 0.85rem; font-weight: 700;">Voice Assistant Coach</h5>
+                <p style="font-size: 0.75rem; color: var(--text-secondary);">Let the Chef read steps aloud as you cook.</p>
+              </div>
+            </div>
+            <button class="btn" id="voice-coach-play-btn" style="padding: 0.4rem 0.8rem; font-size: 0.75rem; border-color: var(--border-glass-glow);">
+              Read Aloud
+            </button>
+          </div>
+
+          <!-- Digital Kitchen Timer -->
+          <div class="voice-coach-bar" style="background: rgba(245, 158, 11, 0.05); border-color: rgba(245, 158, 11, 0.15); margin-bottom: 1rem;">
+            <div style="display: flex; align-items: center; gap: 0.5rem;">
+              <span style="font-size: 1.2rem;">⏱️</span>
+              <div>
+                <h5 style="font-size: 0.85rem; font-weight: 700;">Kitchen Timer</h5>
+                <p style="font-size: 0.75rem; color: var(--text-secondary);">Keep track of active kitchen periods.</p>
+              </div>
+            </div>
+            <div class="timer-box">
+              <span class="timer-digits" id="timer-digits">05:00</span>
+              <button class="btn" id="timer-ctrl-btn" style="padding: 0.3rem 0.6rem; font-size: 0.7rem; border-color: var(--accent-amber);">Start</button>
+            </div>
+          </div>
+
+          <h3 style="font-family: var(--font-display); font-size: 1.1rem; margin-bottom: 1rem; color: var(--text-primary);">
+            Preparation Steps
+          </h3>
+          <div class="steps-scroller" id="theatre-steps-list">
+            <!-- Timeline steps populated dynamically -->
+          </div>
+        </div>
+
+      </div>
+
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+  <script>
+    // Initialize icons
+    lucide.createIcons();
+  </script>
+</body>
+</html>
